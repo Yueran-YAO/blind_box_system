@@ -1,17 +1,17 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div style="text-align: center;">
-    <h1 style="color: white; margin-bottom: 30px; white-space: nowrap;">欢迎来到盲盒系统</h1>
+<div style="text-align: center; color: white;">
+    <h1 style="margin-bottom: 30px; white-space: nowrap;">欢迎来到盲盒系统</h1>
 
     {% if user.is_authenticated %}
-        <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+        <div style="background: rgba(255,255,255,0.9); padding: 20px; border-radius: 10px; margin-bottom: 20px;">
             <h3 style="color: #333;">你好，{{ user.username }}！</h3>
             <p style="color: #666;">你已经成功登录系统。</p >
         </div>
         <a href="{% url 'logout' %}" style="display: inline-block; padding: 10px 20px; background: #ff6b6b; color: white; text-decoration: none; border-radius: 5px;">退出登录</a >
     {% else %}
-        <p style="color: white; font-size: 18px; margin-bottom: 20px;">请登录或注册账户</p >
+        <p style="font-size: 18px; margin-bottom: 20px;">请登录或注册账户</p >
         <div>
             <a href="{% url 'login' %}" style="display: inline-block; padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; margin-right: 10px;">登录</a >
             <a href="{% url 'register' %}" style="display: inline-block; padding: 10px 20px; background: #51cf66; color: white; text-decoration: none; border-radius: 5px;">注册</a >
