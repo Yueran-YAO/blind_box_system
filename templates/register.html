@@ -1,21 +1,48 @@
 {% extends 'base.html' %}
 
-{% block content %}
-<div style="max-width: 400px; margin: 0 auto; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center;">
-    <h1 style="color: #333; margin-bottom: 30px;">欢迎来到盲盒系统</h1>
+{% block title %}注册 - 盲盒系统{% endblock %}
 
-    {% if user.is_authenticated %}
-        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
-            <h3 style="color: #333; margin-bottom: 10px;">你好，{{ user.username }}！</h3>
-            <p style="color: #666;">你已经成功登录系统。</p >
-        </div>
-        <a href="{% url 'logout' %}" style="display: inline-block; padding: 10px 20px; background: #ff6b6b; color: white; text-decoration: none; border-radius: 5px;">退出登录</a >
-    {% else %}
-        <p style="color: #666; font-size: 18px; margin-bottom: 20px;">请登录或注册账户</p >
-        <div>
-            <a href="{% url 'login' %}" style="display: inline-block; padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 5px; margin-right: 10px;">登录</a >
-            <a href="{% url 'register' %}" style="display: inline-block; padding: 10px 20px; background: #51cf66; color: white; text-decoration: none; border-radius: 5px;">注册</a >
+{% block content %}
+<div style="max-width: 400px; margin: 0 auto; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+    <!-- 添加消息显示 -->
+    {% if messages %}
+        <div style="margin-bottom: 20px;">
+            {% for message in messages %}
+                <div style="color: #e74c3c; background: #ffeaea; padding: 10px; border-radius: 5px; text-align: center;">
+                    {{ message }}
+                </div>
+            {% endfor %}
         </div>
     {% endif %}
+
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h1 style="color: #333; margin-bottom: 10px;">📝 用户注册</h1>
+        <p style="color: #666;">创建您的盲盒系统账户</p >
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 5px; color: #333; font-weight: bold;">用户名:</label>
+            <input type="text" name="username" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px;" required>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 5px; color: #333; font-weight: bold;">密码:</label>
+            <input type="password" name="password1" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px;" required>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 5px; color: #333; font-weight: bold;">确认密码:</label>
+            <input type="password" name="password2" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px;" required>
+        </div>
+
+        <button type="submit" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer;">注册</button>
+    </form>
+
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="{% url 'login' %}" style="color: #667eea; text-decoration: none;">已有账号？去登录</a >
+    </div>
 </div>
 {% endblock %}

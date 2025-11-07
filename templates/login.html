@@ -4,6 +4,17 @@
 
 {% block content %}
 <div style="max-width: 400px; margin: 0 auto; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+    <!-- 添加消息显示 -->
+    {% if messages %}
+        <div style="margin-bottom: 20px;">
+            {% for message in messages %}
+                <div style="color: #e74c3c; background: #ffeaea; padding: 10px; border-radius: 5px; text-align: center;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
     <div style="text-align: center; margin-bottom: 30px;">
         <h1 style="color: #333; margin-bottom: 10px;">🔐 用户登录</h1>
         <p style="color: #666;">请输入您的账号信息</p >
