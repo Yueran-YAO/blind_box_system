@@ -1,9 +1,17 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}登录 - 盲盒系统{% endblock %}
 
 {% block content %}
 <div style="max-width: 400px; margin: 0 auto; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+
+    <!-- 添加登录图片 -->
+    <div style="text-align: center; margin-bottom: 20px;">
+        < img src="{% static 'image/login-icon.jpg' %}" alt="登录"
+             style="width: 80px; height: 80px; object-fit: cover; border-radius: 50%;">
+    </div>
+
     <!-- 添加消息显示 -->
     {% if messages %}
         <div style="margin-bottom: 20px;">

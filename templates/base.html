@@ -8,7 +8,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Microsoft YaHei', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: url('blind_box_system/static/image/blindbox-main.jpg') center/cover no-repeat;
             min-height: 100vh;
             padding: 20px;
         }
@@ -45,7 +45,7 @@
 <body>
     <nav class="navbar">
         <div class="nav-container">
-        <a href="% url 'home' %}" class="nav-brand">🎁 盲盒系统</a >
+        <a href=" url 'home' %}" class="nav-brand">🎁 盲盒系统</a >
             <div class="nav-links">
                 {% if user.is_authenticated %}
                     <span class="user-welcome">你好，{{ user.username }}！</span>
