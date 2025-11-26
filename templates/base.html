@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -8,7 +9,6 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Microsoft YaHei', sans-serif;
-            background: url('blind_box_system/static/image/blindbox-main.jpg') center/cover no-repeat;
             min-height: 100vh;
             padding: 20px;
         }
@@ -42,10 +42,10 @@
         .user-welcome { color: white; margin-right: 15px; }
     </style>
 </head>
-<body>
+<body style="background: url('{% static 'images/blindbox-main.jpg' %}') center/cover no-repeat;">
     <nav class="navbar">
         <div class="nav-container">
-        <a href=" url 'home' %}" class="nav-brand">🎁 盲盒系统</a >
+            <a href=" 'home' %}" class="nav-brand">🎁 盲盒系统</a >
             <div class="nav-links">
                 {% if user.is_authenticated %}
                     <span class="user-welcome">你好，{{ user.username }}！</span>
