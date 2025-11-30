@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 100vh; background: transparent;">
+    <video controls autoplay muted style="width: 510px; height: 680px; object-fit: cover; border-radius: 10px;">
+        <source src="{% static 'videos/she.mp4' %}" type="video/mp4">
+        您的浏览器不支持视频播放
+    </video>
+</div>
+{% endblock %}

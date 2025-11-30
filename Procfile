@@ -1,0 +1,1 @@
+web: python manage.py migrate && gunicorn blind_box_system.wsgi

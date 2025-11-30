@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -25,7 +26,7 @@ SECRET_KEY = 'django-insecure-e)z8f5$4-r6m4p-k#j&a1pp=d!sjiehqu8e-o744^rf9p*2nqx
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -59,6 +60,7 @@ TEMPLATES = [
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
+                'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
@@ -133,3 +135,7 @@ STATICFILES_DIRS = [
 AUTH_USER_MODEL = 'user.User'
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# 添加媒体文件配置（如果需要上传文件）
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'

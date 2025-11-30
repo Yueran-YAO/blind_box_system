@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="easter-egg-container">
+    <!-- 主要内容 -->
+    <div class="easter-egg-content">
+        <img src="{% static 'images/busy.gif' %}" alt="神秘表情" class="secret-emoji">
+        <div class="secret-text">在写了在写了在写了>ᯅ<</div>
+    </div>
+
+    <!-- 3分钟后出现的橘色毛玻璃文本框 -->
+    <div class="glass-box hidden" id="glassBox">
+        <div class="glass-content">
+            <div class="glass-text">竟然被你发现了:P 那就点开吧:D</div>
+        </div>
+    </div>
+</div>
+
+<style>
+.easter-egg-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background: transparent;
+}
+
+.easter-egg-content {
+    text-align: center;
+    z-index: 1000;
+    position: relative;
+}
+
+.secret-emoji {
+    width: 200px;
+    height: 200px;
+    margin-bottom: 2rem;
+    animation: subtle-float 4s ease-in-out infinite;
+    object-fit: contain;
+}
+
+.secret-text {
+    font-size: 2rem;
+    color: white;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    font-weight: 300;
+}
+
+/* 橘色毛玻璃文本框 - 图层最高 */
+.glass-box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 3000; /* 比爱心(100)和内容(1000)都高 */
+    padding: 2rem 3rem;
+    border-radius: 20px;
+    background: rgba(255, 165, 0, 0.4); /* 橘色半透明 */
+    backdrop-filter: blur(15px); /* 更强的毛玻璃效果 */
+    -webkit-backdrop-filter: blur(15px);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px rgba(255, 140, 0, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.glass-box:hover {
+    background: rgba(255, 165, 0, 0.5);
+    transform: translate(-50%, -50%) scale(1.05);
+    box-shadow: 0 12px 40px rgba(255, 140, 0, 0.4);
+}
+
+.glass-text {
+    font-size: 1.5rem;
+    color: white;
+    font-weight: bold;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    text-align: center;
+}
+
+/* 简单大红爱心样式 - 图层较低 */
+.heart-bubble {
+    position: absolute;
+    font-size: 2rem;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 100; /* 比文本框低 */
+    animation: heart-appear 65s linear forwards;
+    color: #ff0000;
+    font-weight: bold;
+}
+
+.hidden {
+    display: none;
+}
+
+/* 其他原有样式保持不变 */
+.heart-bubble {
+    position: absolute;
+    font-size: 2rem;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 100; /* 爱心在文本框下面 */
+    animation: heart-appear 65s linear forwards;
+    color: #ff0000;
+    font-weight: bold;
+}
+
+@keyframes heart-appear {
+    0% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    23% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    92% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1);
+    }
+}
+
+@keyframes subtle-float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-5px);
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let timer;
+    let heartsCreated = false;
+    let allHearts = [];
+    let glassBoxTimer;
+
+    // 开始30秒计时（爱心）
+    function startTimer() {
+        console.log('神秘彩蛋计时开始...30秒');
+        timer = setTimeout(startHearts, 30000);
+    }
+
+    // 开始3分钟计时（文本框）
+    function startGlassBoxTimer() {
+        console.log('文本框计时开始...3分钟');
+        glassBoxTimer = setTimeout(showGlassBox, 180000); // 3分钟 = 180000毫秒
+    }
+
+    // 显示橘色文本框
+    function showGlassBox() {
+        const glassBox = document.getElementById('glassBox');
+        glassBox.classList.remove('hidden');
+        console.log('橘色文本框已显示');
+
+        // 添加点击跳转
+        glassBox.addEventListener('click', function() {
+            window.location.href = "{% url 'draw_drink' %}";
+        });
+    }
+
+    // 开始显示爱心
+    function startHearts() {
+        if (heartsCreated) return;
+        heartsCreated = true;
+
+        console.log('触发爱心效果！');
+        const container = document.querySelector('.easter-egg-container');
+
+        // 创建100个爱心
+        const heartCount = 100;
+
+        for (let i = 0; i < heartCount; i++) {
+            setTimeout(() => {
+                const heart = createHeart(container, i);
+                allHearts.push(heart);
+            }, i * 150);
+        }
+
+        // 65秒后清除所有爱心
+        setTimeout(() => {
+            console.log('清除所有爱心');
+            allHearts.forEach(heart => {
+                if (heart.parentNode) {
+                    heart.parentNode.removeChild(heart);
+                }
+            });
+            allHearts = [];
+            heartsCreated = false;
+        }, 65000);
+    }
+
+    // 创建单个爱心
+    function createHeart(container, index) {
+        const heart = document.createElement('div');
+        heart.className = 'heart-bubble';
+        heart.textContent = '❤';
+        heart.style.color = '#ff0000';
+
+        const randomX = Math.random() * 100;
+        const randomY = Math.random() * 100;
+
+        heart.style.left = `${randomX}%`;
+        heart.style.top = `${randomY}%`;
+
+        const randomSize = 1.5 + Math.random() * 2.5;
+        heart.style.fontSize = `${randomSize}rem`;
+
+        container.appendChild(heart);
+        return heart;
+    }
+
+    // 重置计时器
+    function resetTimer() {
+        if (heartsCreated) return;
+        console.log('计时器重置');
+        clearTimeout(timer);
+        clearTimeout(glassBoxTimer);
+        startTimer();
+        startGlassBoxTimer();
+    }
+
+    // 开始所有计时
+    startTimer();
+    startGlassBoxTimer();
+
+    // 用户交互时重置计时器
+    document.addEventListener('mousemove', resetTimer);
+    document.addEventListener('click', resetTimer);
+    document.addEventListener('keydown', resetTimer);
+    document.addEventListener('scroll', resetTimer);
+
+    document.addEventListener('visibilitychange', function() {
+        if (!document.hidden && !heartsCreated) {
+            resetTimer();
+        }
+    });
+});
+</script>
+{% endblock %}

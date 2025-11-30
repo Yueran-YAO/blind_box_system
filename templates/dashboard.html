@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - BOBA TALE{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="welcome-section">
+        <h1>🎪 BOBA TALE</h1>
+        <p>Choose your adventure</p >
+    </div>
+
+    <div class="gallery-entries">
+        <a href="{% url 'drinks_gallery' %}" class="gallery-entry drink-entry">
+            <div class="entry-icon">🧋</div>
+            <h3>Drinks Gallery</h3>
+            <p>Discover magical beverages</p >
+        </a >
+
+        <a href="{% url 'customers_gallery' %}" class="gallery-entry customer-entry">
+            <div class="entry-icon">👥</div>
+            <h3>Customers Gallery</h3>
+            <p>Meet interesting characters</p >
+        </a >
+    </div>
+</div>
+
+<style>
+.dashboard-container {
+    max-width: 850px;
+    width: 100%;
+    margin: 80px auto;
+    background: rgba(255,255,255,0.1);
+    padding: 50px 40px;
+    border-radius: 25px;
+    backdrop-filter: blur(15px);
+    border: none;
+    text-align: center;
+    min-height: 50vh;
+}
+
+.welcome-section h1 {
+    color: white;
+    font-size: clamp(2.2em, 4vw, 2.8em);
+    font-weight: 300;
+    letter-spacing: 2px;
+    text-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    margin-bottom: 20px;
+}
+
+.welcome-section p {
+    color: rgba(255,255,255,0.9);
+    font-size: 1.2em;
+    font-weight: 300;
+    margin-bottom: 50px;
+}
+
+.gallery-entries {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.gallery-entry {
+    background: rgba(255,255,255,0.1);
+    padding: 35px 25px;
+    border-radius: 20px;
+    text-decoration: none;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: all 0.3s ease;
+    text-align: center;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.gallery-entry:hover {
+    transform: translateY(-5px);
+    background: rgba(255,255,255,0.15);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.entry-icon {
+    font-size: 3.2em;
+    margin-bottom: 20px;
+}
+
+.gallery-entry h3 {
+    color: white;
+    font-size: 1.4em;
+    font-weight: 300;
+    margin-bottom: 12px;
+}
+
+.gallery-entry p {
+    color: rgba(255,255,255,0.8);
+    font-size: 1em;
+    margin: 0;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .dashboard-container {
+        margin: 60px auto;
+        padding: 30px 20px;
+    }
+
+    .gallery-entries {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+</style>
+{% endblock %}

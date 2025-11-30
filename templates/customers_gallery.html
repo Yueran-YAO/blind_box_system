@@ -1,0 +1,958 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="gallery-container">
+    <div class="gallery-nav">
+        <a href="{% url 'dashboard' %}" class="nav-back">← Dashboard</a >
+        <div class="title-section">
+            <h1>👥 Customers Gallery</h1>
+            <div class="progress-info-small">
+                <span id="collectedCount">{{ unlocked_count }}</span>/24 Customers Found
+            </div>
+        </div>
+        <a href="#" class="nav-draw" id="openDrawModal">🎠 Draw</a >
+    </div>
+
+    <!-- 顾客网格 -->
+    <div class="gallery-grid" id="customersGrid">
+        {% for customer in customers %}
+        <div class="gallery-item {% if not customer.is_unlocked %}locked{% endif %}"
+             data-customer-id="{{ customer.id }}"
+             {% if customer.is_unlocked %}onclick="openCustomerModal({{ customer.id }})"{% endif %}>
+
+            {% if customer.is_unlocked %}
+                <!-- 已解锁：显示对应顾客的真实图片 -->
+                <img src="/static/images/customers/{{ customer.id|stringformat:'02d' }}.jpg"
+                     alt="{{ customer.name }}"
+                     class="item-image"
+                     onerror="this.src='{% static 'images/customers/locked.jpg' %}'">
+            {% else %}
+                <!-- 未解锁：显示占位图 -->
+                <img src="{% static 'images/customers/locked.jpg' %}" alt="Locked" class="item-image">
+            {% endif %}
+
+        </div>
+        {% empty %}
+        <div class="no-customers">
+            <p>No customer data available</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Draw 模态框 -->
+<div class="modal" id="drawModal">
+    <div class="modal-content draw-modal">
+        <span class="close" id="closeDrawModal">&times;</span>
+
+        <!-- 大图案区域 -->
+        <div class="banner-section" id="drawBanner">
+            <img src="{% static 'images/draw_banner.jpg' %}" alt="Draw Banner" class="banner-image">
+        </div>
+
+        <!-- 卡片动画区域 -->
+        <div class="card-section" id="cardSection" style="display: none;">
+            <div class="card-container">
+                <div class="mystery-card" id="mysteryCard">
+                    <div class="card-inner" id="cardInner">
+                        <!-- 卡片正面 -->
+                        <div class="card-front">
+                            <div class="question-mark">?</div>
+                        </div>
+                        <!-- 卡片背面 -->
+                        <div class="card-back">
+                            <div class="result-content">
+                                <img id="resultImage" src="" alt="Customer" class="customer-image">
+                                <div class="result-info">
+                                    <h3 id="resultName">Customer Name</h3>
+                                    <div id="resultRarity" class="rarity-badge rarity-common">Common</div>
+                                    <div id="ownedTag" class="owned-tag" style="display: none;">✓ Already Owned</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 再次抽取按钮 -->
+            <div class="draw-again-section" id="drawAgainSection" style="display: none;">
+                <button class="draw-again-btn" id="drawAgainBtn">Draw Again</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 顾客详情模态框 -->
+<div class="modal" id="detailModal">
+    <div class="modal-content detail-card">
+        <span class="close" onclick="closeDetailModal()">&times;</span>
+        <div class="detail-card-content">
+            <div class="detail-main-content">
+                <span class="owned-badge-main" id="detailOwnedMain" style="display: none;">✓ Owned</span>
+                <img id="detailMainImage" src="" alt="Customer" class="detail-main-image">
+                <div class="detail-main-info">
+                    <h2 id="detailMainName">Customer Name</h2>
+                    <div class="customer-type" id="detailMainType">Customer Type</div>
+                    <div id="detailMainRarity" class="detail-main-rarity rarity-common">Common</div>
+                </div>
+                <div class="divider"></div>
+                <div class="description-section">
+                    <p id="detailDescription">Customer description will appear here...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.gallery-container {
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 12px;
+}
+.gallery-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    padding: 0;
+}
+.nav-back {
+    color: white;
+    text-decoration: none;
+    font-size: 1.1em;
+    padding: 12px 24px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+.nav-back:hover {
+    background: rgba(255,255,255,0.2);
+    transform: translateY(-2px);
+}
+
+.nav-draw {
+    color: #5C4200;
+    font-size: 1.6em;
+    padding: 20px 35px;
+    background: linear-gradient(135deg,
+        rgba(255, 230, 50, 0.8),
+        rgba(255, 140, 0, 0.7)
+    );
+    border-radius: 25px;
+    backdrop-filter: blur(15px);
+    border: 2px solid rgba(255, 220, 0, 0.6);
+    transition: all 0.3s ease;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(255, 165, 0, 0.4);
+}
+
+.nav-draw:hover {
+    background: linear-gradient(135deg,
+        rgba(255, 240, 60, 0.9),
+        rgba(255, 120, 0, 0.8)
+    );
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(255, 140, 0, 0.6);
+    border-color: rgba(255, 220, 0, 0.7);
+}
+
+.gallery-nav h1 {
+    color: white;
+    font-size: 3.15em;
+    font-weight: 600;
+    text-align: center;
+    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    letter-spacing: 1px;
+}
+
+/* 网格布局 */
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    padding: 0;
+}
+
+/* 每个顾客格子 */
+.gallery-item {
+    aspect-ratio: 1;
+    border-radius: 15px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    max-width: 145px;
+    margin: 0 auto;
+}
+
+/* 已解锁的格子悬停效果 */
+.gallery-item:not(.locked):hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+
+/* 图片样式 */
+.item-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 锁定状态 */
+.gallery-item.locked {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* 无数据提示 */
+.no-customers {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: white;
+    padding: 50px;
+    font-size: 1.2em;
+}
+
+.title-section {
+    text-align: center;
+}
+
+.progress-info-small {
+    font-size: 1.3em;
+    font-weight: 550;
+    color: black;
+    margin-top: 8px;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+}
+
+/* Draw 模态框样式 */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.8);
+    backdrop-filter: blur(5px);
+}
+
+.draw-modal {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    margin: 2% auto;
+    width: 98%;
+    max-width: 1000px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 90vh;
+}
+
+.draw-modal .close {
+    color: white;
+    font-size: 36px;
+    position: absolute;
+    right: 20px;
+    top: 10px;
+    z-index: 1001;
+    cursor: pointer;
+}
+
+.banner-image {
+    width: auto;
+    height: auto;
+    max-width: 95%;
+    max-height: 80vh;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    object-fit: contain;
+}
+
+.banner-image:hover {
+    transform: scale(1.02);
+}
+
+/* 卡片动画样式 */
+.card-section {
+    margin: 50px 0;
+    position: relative;
+    z-index: 999;
+}
+
+.card-container {
+    perspective: 1000px;
+    display: inline-block;
+    border-radius: 0;
+    overflow: visible;
+}
+
+.mystery-card {
+    width: 320px;
+    height: 450px;
+    position: relative;
+    transition: all 0.5s ease;
+    border-radius: 25px;
+    z-index: 1;
+}
+
+.card-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.8s;
+}
+
+.card-inner.flipped {
+    transform: rotateY(180deg);
+}
+
+.card-front, .card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card-front {
+    background: #F5E6D3;
+    border: 4px solid #A8937F;
+}
+
+.question-mark {
+    font-size: 160px;
+    color: #A8937F;
+    font-weight: 900;
+    text-shadow: 3px 3px 6px rgba(168, 147, 127, 0.3);
+}
+
+.card-back {
+    background: #F5E6D3;
+    border: 4px solid #A8937F;
+    transform: rotateY(180deg);
+    padding: 25px;
+}
+
+.result-content {
+    text-align: center;
+}
+
+.customer-image {
+    width: 140px;
+    height: 140px;
+    border-radius: 20px;
+    object-fit: cover;
+    margin-bottom: 20px;
+    border: 3px solid #A8937F;
+}
+
+.result-info h3 {
+    color: #A8937F;
+    margin: 15px 0;
+    font-size: 1.6em;
+}
+
+.rarity-badge {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: bold;
+    margin: 8px 0;
+    font-size: 1.1em;
+}
+
+.owned-tag {
+    color: #FF6B6B;
+    font-weight: bold;
+    margin-top: 15px;
+    font-size: 1.1em;
+}
+
+/* 稀有度颜色 */
+/* Common - 绿色 */
+.rarity-common { background: #88E0C0; color: #1A3C27; }
+.glow-common { box-shadow: 0 0 60px #88E0C0, 0 0 120px #88E0C0, 0 0 180px #88E0C0 !important; }
+
+/* Rare - 蓝色 */
+.rarity-rare { background: #4A6FDC; color: white; }
+.glow-rare { box-shadow: 0 0 60px #4A6FDC, 0 0 120px #4A6FDC, 0 0 180px #4A6FDC !important; }
+
+/* Unique - 紫色 */
+.rarity-unique { background: #9B59B6; color: white; }
+.glow-unique { box-shadow: 0 0 60px #9B59B6, 0 0 120px #9B59B6, 0 0 180px #9B59B6 !important; }
+
+/* Chaotic - 金色 */
+.rarity-chaotic { background: linear-gradient(45deg, #FFD700, #FFA500); color: #8B6508; font-weight: bold; }
+.glow-chaotic { box-shadow: 0 0 80px #FFD700, 0 0 160px #FFA500, 0 0 240px rgba(255, 165, 0, 0.7) !important; }
+
+/* 再次抽取按钮样式 */
+.draw-again-section {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.draw-again-btn {
+    background: linear-gradient(135deg, rgba(255, 220, 0, 0.9), rgba(255, 100, 0, 0.8));
+    color: #5C4200;
+    border: none;
+    padding: 15px 40px;
+    font-size: 1.4em;
+    font-weight: bold;
+    border-radius: 25px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 180, 0, 0.7);
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 120, 0, 0.4);
+}
+
+.draw-again-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(255, 120, 0, 0.6);
+}
+
+/* ===== 优化动画曲线和光效 ===== */
+
+/* ===== 精确控制：快速匀速 + 最后减速 ===== */
+@keyframes spinAnimation {
+    0% {
+        transform: rotateY(0);
+    }
+    85% {
+        transform: rotateY(2520deg); /* 前85%快速匀速转7圈 */
+        animation-timing-function: linear;
+    }
+    100% {
+        transform: rotateY(2700deg); /* 最后15%减速转0.5圈 */
+        animation-timing-function: ease-out;
+    }
+}
+
+/* 稀有度光效 - 在翻转停止后显示 */
+.glow-common {
+    box-shadow:
+        0 0 60px #88E0C0,
+        0 0 120px #88E0C0,
+        0 0 180px #88E0C0 !important;
+}
+.glow-rare {
+    box-shadow:
+        0 0 60px #0488E0,
+        0 0 120px #0488E0,
+        0 0 180px #0488E0 !important;
+}
+.glow-unique {
+
+    box-shadow:
+        0 0 60px #880AE0,
+        0 0 120px #880AE0,
+        0 0 180px #880AE0 !important;
+}
+.glow-chaotic {
+    box-shadow:
+        0 0 80px #FFD700,
+        0 0 160px #FFA500,
+        0 0 240px rgba(255, 165, 0, 0.7) !important;
+    animation: chaoticGlow 1s ease-in-out infinite alternate;
+}
+
+/* 混沌光效的特殊脉动 */
+@keyframes chaoticGlow {
+    from {
+        box-shadow:
+            0 0 60px #FFD700,
+            0 0 120px #FFA500,
+            0 0 180px rgba(255, 165, 0, 0.5);
+    }
+    to {
+        box-shadow:
+            0 0 100px #FFD700,
+            0 0 200px #FFA500,
+            0 0 300px rgba(255, 165, 0, 0.8);
+    }
+}
+/* ===== 资料卡样式 ===== */
+
+.detail-card {
+    background-color: #F5E6D3;
+    margin: 5% auto;
+    padding: 30px;
+    border: 3px solid #A8937F;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+    color: #A8937F;
+}
+
+.detail-card .close {
+    color: #A8937F;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10;
+}
+
+.detail-card-content {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 正面布局 - 大头像 */
+.detail-main-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+}
+
+.detail-main-image {
+    width: 200px;
+    height: 200px;
+    border-radius: 20px;
+    object-fit: cover;
+    border: 4px solid #A8937F;
+    margin-bottom: 25px;
+}
+
+.detail-main-info h2 {
+    margin: 0 0 5px 0;
+    color: #A8937F;
+    font-size: 2em;
+}
+
+/* 顾客类型名称 */
+.customer-type {
+    font-size: 1.4em;
+    color: #A8937F;
+    font-weight: 500;
+    margin: 10px 0 15px 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.detail-main-rarity {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 1.1em;
+    margin-top: 5px;
+}
+
+.owned-badge-main {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: #FF6B6B;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 15px;
+    font-size: 1em;
+    font-weight: bold;
+}
+
+/* 背面布局 - 两栏 */
+.detail-back-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.detail-back-image {
+    width: 70px;
+    height: 70px;
+    border-radius: 15px;
+    object-fit: cover;
+    border: 2px solid #A8937F;
+}
+
+.detail-back-info {
+    flex: 1;
+}
+
+.detail-back-info h2 {
+    margin: 0 0 10px 0;
+    color: #A8937F;
+    font-size: 1.6em;
+}
+
+.detail-back-rarity {
+    display: inline-block;
+    padding: 5px 15px;
+    border-radius: 15px;
+    font-weight: bold;
+    font-size: 1em;
+}
+
+/* 虚线分隔 */
+.divider {
+    border-bottom: 2px dashed #A8937F;
+    margin: 20px 0;
+}
+
+/* 描述区域 */
+.description-section {
+    flex: 1;
+}
+
+.description-section p {
+    line-height: 1.6;
+    text-align: left;
+    margin: 0;
+    color: #A8937F;
+    font-size: 1.1em;
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 10px;
+}
+</style>
+
+<script>
+// ========== 完整的抽卡系统逻辑 ==========
+
+let currentDrawResult = null;
+
+// Draw模态框基础交互
+document.getElementById('openDrawModal').addEventListener('click', function(e) {
+    e.preventDefault();
+    openDrawModal();
+});
+
+document.getElementById('closeDrawModal').addEventListener('click', function() {
+    closeDrawModal();
+});
+
+// 打开Draw模态框
+function openDrawModal() {
+    const modal = document.getElementById('drawModal');
+    modal.style.display = 'block';
+    resetDrawState();
+}
+
+// 关闭Draw模态框
+function closeDrawModal() {
+    document.getElementById('drawModal').style.display = 'none';
+    currentDrawResult = null;
+}
+
+// 重置抽卡状态
+function resetDrawState() {
+    document.getElementById('drawBanner').style.display = 'block';
+    document.getElementById('cardSection').style.display = 'none';
+    document.getElementById('drawAgainSection').style.display = 'none';
+
+    const cardInner = document.getElementById('cardInner');
+    const mysteryCard = document.getElementById('mysteryCard');
+    cardInner.classList.remove('flipped');
+    mysteryCard.classList.remove('glow-common', 'glow-rare', 'glow-unique', 'glow-chaotic');
+    mysteryCard.style.animation = 'none';
+}
+
+// 点击大图案开始抽卡
+document.getElementById('drawBanner').addEventListener('click', function() {
+    startNewDraw();
+});
+
+// 再次抽取按钮
+document.getElementById('drawAgainBtn').addEventListener('click', function() {
+    startNewDraw();
+});
+
+// 开始新的抽卡
+function startNewDraw() {
+    document.getElementById('drawBanner').style.display = 'none';
+    document.getElementById('cardSection').style.display = 'block';
+    document.getElementById('drawAgainSection').style.display = 'none';
+    startDrawAnimation();
+}
+
+// 抽卡动画函数
+function startDrawAnimation() {
+    const cardInner = document.getElementById('cardInner');
+    const mysteryCard = document.getElementById('mysteryCard');
+
+    cardInner.classList.remove('flipped');
+    mysteryCard.classList.remove('glow-common', 'glow-rare', 'glow-unique', 'glow-chaotic');
+    mysteryCard.style.animation = 'none';
+    void mysteryCard.offsetWidth;
+
+    setTimeout(() => {
+        mysteryCard.style.animation = 'spinAnimation 5s ease-in-out';
+        setTimeout(() => {
+            finishDrawAnimation();
+        }, 5000);
+    }, 1000);
+}
+
+// 完成抽卡动画
+function finishDrawAnimation() {
+    const cardInner = document.getElementById('cardInner');
+    const mysteryCard = document.getElementById('mysteryCard');
+
+    cardInner.classList.add('flipped');
+    const rarity = getRandomRarity();
+    currentDrawResult = rarity;
+
+    // 🎯 先显示光效（使用前端确定的rarity）
+    mysteryCard.classList.add('glow-' + rarity);
+
+    // 🎯 传递确定的rarity给后端
+    showDrawResult(rarity);
+
+    document.getElementById('drawAgainSection').style.display = 'block';
+}
+
+// 获取随机稀有度（按概率）
+function getRandomRarity() {
+    const random = Math.random() * 100;
+    if (random < 60) return 'common';
+    if (random < 85) return 'rare';
+    if (random < 97) return 'unique';
+    return 'chaotic';
+}
+
+// 显示抽卡结果 - 使用前端确定的rarity
+function showDrawResult(rarity) {
+    console.log('使用前端稀有度:', rarity);
+
+    fetch('/api/draw/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCsrfToken()
+        },
+        body: JSON.stringify({rarity: rarity})
+    })
+    .then(response => {
+        console.log('响应状态:', response.status);
+        if (!response.ok) {
+            throw new Error(`API请求失败: ${response.status}`);
+        }
+        return response.json();
+    })
+    .then(customerData => {
+        console.log('API返回数据:', customerData);
+
+        // 🎯 前端自己构建图片URL
+        const customerId = customerData.id;
+        const imageUrl = `/static/images/customers/${customerId.toString().padStart(2, '0')}.jpg`;
+        console.log('前端构建的图片URL:', imageUrl);
+
+        // 更新抽卡结果卡片
+        document.getElementById('resultName').textContent = customerData.display_name || customerData.name;
+        document.getElementById('resultRarity').textContent = customerData.rarity;
+        document.getElementById('resultRarity').className = 'rarity-badge rarity-' + customerData.rarity_class;
+        document.getElementById('ownedTag').style.display = customerData.is_owned ? 'block' : 'none';
+
+        // 🎯 使用前端构建的URL
+        document.getElementById('resultImage').src = customerData.image;
+
+        // 图片加载错误处理
+        document.getElementById('resultImage').onerror = function() {
+            console.error('图片加载失败:', imageUrl);
+            // 可以设置一个默认图片
+            this.src = '/static/images/default_customer.jpg';
+        };
+
+        // 点击抽卡结果卡片查看资料卡
+        document.getElementById('mysteryCard').onclick = function() {
+            console.log('点击卡片，打开资料卡');
+            openDetailModal(customerData, imageUrl);
+        };
+
+        // 🎯 立即更新图鉴显示
+        updateGalleryItem(customerData.id, customerData.image);
+    })
+    .catch(error => {
+        console.error('抽卡失败:', error);
+        alert('抽卡失败: ' + error.message);
+    });
+}
+
+// 添加这个函数来更新图鉴
+function updateGalleryItem(customerId, imageUrl) {
+    const item = document.querySelector(`[data-customer-id="${customerId}"]`);
+    if (item) {
+        item.classList.remove('locked');
+        const img = item.querySelector('.item-image');
+        if (img) {
+            img.src = imageUrl;
+        }
+        // 重新绑定点击事件
+        item.onclick = function() {
+            openCustomerModal(customerId);
+        };
+
+        // 更新收集计数
+        const collectedCount = document.getElementById('collectedCount');
+        collectedCount.textContent = parseInt(collectedCount.textContent) + 1;
+    }
+}
+
+// ========== 资料卡功能 ==========
+
+// 打开资料卡
+function openDetailModal(customerData, imageUrl) {
+    console.log('打开资料卡:', customerData);
+
+    // 🎯 使用前端构建的图片URL
+    const detailImageUrl = imageUrl || `/static/images/customers/${customerData.id.toString().padStart(2, '0')}.jpg`;
+    console.log('资料卡图片URL:', detailImageUrl);
+
+    const imgElement = document.getElementById('detailMainImage');
+    imgElement.src = detailImageUrl;
+
+    // 图片加载事件监听
+    imgElement.onload = function() {
+        console.log('资料卡图片加载成功');
+    };
+    imgElement.onerror = function() {
+        console.error('资料卡图片加载失败:', detailImageUrl);
+        this.src = '/static/images/default_customer.jpg';
+    };
+
+    // 设置其他数据
+    document.getElementById('detailMainName').textContent = customerData.name;
+    document.getElementById('detailMainType').textContent = customerData.type || (customerData.rarity + ' Customer');
+    document.getElementById('detailMainRarity').textContent = customerData.rarity;
+    document.getElementById('detailMainRarity').className = 'detail-main-rarity rarity-' + customerData.rarity_class;
+    document.getElementById('detailOwnedMain').style.display = customerData.is_owned ? 'block' : 'none';
+    document.getElementById('detailDescription').textContent = customerData.description;
+
+    // 显示资料卡
+    document.getElementById('detailModal').style.display = 'block';
+}
+
+// 关闭资料卡
+function closeDetailModal() {
+    document.getElementById('detailModal').style.display = 'none';
+}
+
+// 获取CSRF Token的辅助函数
+function getCsrfToken() {
+    const cookieValue = document.cookie
+        .split('; ')
+        .find(row => row.startsWith('csrftoken='))
+        ?.split('=')[1];
+    return cookieValue || '';
+}
+</script>
+
+<!-- 在customers_gallery.html底部添加 - 使用唯一的ID -->
+<div class="modal" id="galleryCustomerDetailModal">
+    <div class="modal-content detail-card">
+        <span class="close" onclick="closeGalleryCustomerDetailModal()">&times;</span>
+        <div class="detail-card-content">
+            <div class="detail-main-content">
+                <span class="owned-badge-main" id="galleryDetailOwnedMain" style="display: none;">✓ Owned</span>
+                <img id="galleryDetailMainImage" src="" alt="Customer" class="detail-main-image">
+                <div class="detail-main-info">
+                    <h2 id="galleryDetailMainName">Customer Name</h2>
+                    <div class="customer-type" id="galleryDetailMainType">Customer Type</div>
+                    <div id="galleryDetailMainRarity" class="detail-main-rarity">Rarity</div>
+                </div>
+                <div class="divider"></div>
+                <div class="description-section">
+                    <p id="galleryDetailDescription">Customer description will appear here...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 打开顾客详情模态框 - 图鉴页面专用
+function openCustomerModal(customerId) {
+    console.log('打开顾客详情:', customerId);
+
+    // 使用API获取顾客详情
+    fetch(`/api/customer/${customerId}/`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('获取顾客详情失败');
+            }
+            return response.json();
+        })
+        .then(customerData => {
+            console.log('顾客数据:', customerData);
+            showGalleryCustomerDetail(customerData);
+        })
+        .catch(error => {
+            console.error('错误:', error);
+            alert('无法加载顾客详情');
+        });
+}
+
+// 显示顾客详情 - 图鉴页面专用
+function showGalleryCustomerDetail(customerData) {
+    console.log('打开图鉴资料卡:', customerData);
+
+    // 🎯 使用前端构建的图片URL
+    const detailImageUrl = `/static/images/customers/${customerData.id.toString().padStart(2, '0')}.jpg`;
+    console.log('图鉴资料卡图片URL:', detailImageUrl);
+
+    const imgElement = document.getElementById('galleryDetailMainImage');
+    imgElement.src = detailImageUrl;
+
+    // 图片加载事件监听
+    imgElement.onload = function() {
+        console.log('图鉴资料卡图片加载成功');
+    };
+    imgElement.onerror = function() {
+        console.error('图鉴资料卡图片加载失败:', detailImageUrl);
+        this.src = '/static/images/default_customer.jpg';
+    };
+
+    // 设置其他数据 - 使用图鉴页面专用的元素ID
+    document.getElementById('galleryDetailMainName').textContent = customerData.name;
+    document.getElementById('galleryDetailMainType').textContent = customerData.type || (customerData.rarity + ' Customer');
+    document.getElementById('galleryDetailMainRarity').textContent = customerData.rarity;
+    document.getElementById('galleryDetailMainRarity').className = 'detail-main-rarity rarity-' + customerData.rarity_class;
+    document.getElementById('galleryDetailOwnedMain').style.display = customerData.is_owned ? 'block' : 'none';
+    document.getElementById('galleryDetailDescription').textContent = customerData.description;
+
+    // 显示资料卡
+    document.getElementById('galleryCustomerDetailModal').style.display = 'block';
+}
+
+// 关闭顾客详情模态框 - 图鉴页面专用
+function closeGalleryCustomerDetailModal() {
+    document.getElementById('galleryCustomerDetailModal').style.display = 'none';
+}
+
+// 确保已解锁的顾客格子有点击事件
+document.addEventListener('DOMContentLoaded', function() {
+    // 为已解锁的顾客格子绑定点击事件
+    const unlockedItems = document.querySelectorAll('.gallery-item:not(.locked)');
+    unlockedItems.forEach(item => {
+        const customerId = item.getAttribute('data-customer-id');
+        item.addEventListener('click', function() {
+            openCustomerModal(customerId);
+        });
+    });
+
+    console.log(`为 ${unlockedItems.length} 个已解锁项目绑定了点击事件`);
+});
+</script>
+{% endblock %}
